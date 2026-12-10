@@ -1,0 +1,341 @@
+/* Interfaz del juego: mapa, partida de preguntas, estadísticas y guardado. */
+(function () {
+  "use strict";
+  var L = window.Logic;
+  var REGIONS = window.REGIONS;
+  var QUESTIONS = window.QUESTIONS;
+  var STORAGE_KEY = "aventura-constitucional:v1";
+
+  // ---------- Utilidades ----------
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function regionById(id) { return REGIONS.filter(function (r) { return r.id === id; })[0]; }
+  function regionIndex(id) { for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return i; return -1; }
+
+  // ---------- Guardado ----------
+  function load() {
+    try { return L.migrate(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
+    catch (e) { return L.newState(); }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* sin almacenamiento: seguimos sin guardar */ }
+  }
+  var state = load();
+
+  // ---------- Sonido (WebAudio, sin archivos externos) ----------
+  var Sound = {
+    ctx: null,
+    ensure: function () {
+      if (!state.sound) return null;
+      if (!this.ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      return this.ctx;
+    },
+    tone: function (freq, dur, type, delay, vol) {
+      var ctx = this.ensure();
+      if (!ctx) return;
+      var t0 = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol || 0.07, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    },
+    click: function () { this.tone(520, 0.06, "square", 0, 0.04); },
+    correct: function () { this.tone(660, 0.1, "triangle"); this.tone(880, 0.16, "triangle", 0.09); },
+    wrong: function () { this.tone(200, 0.3, "sawtooth", 0, 0.06); this.tone(150, 0.3, "sawtooth", 0.12, 0.06); },
+    win: function () { var self = this; [523, 659, 784, 1047].forEach(function (f, i) { self.tone(f, 0.22, "triangle", i * 0.12); }); },
+    lose: function () { var self = this; [392, 330, 262, 196].forEach(function (f, i) { self.tone(f, 0.28, "sawtooth", i * 0.16, 0.05); }); },
+    level: function () { var self = this; [784, 988, 1175, 1568].forEach(function (f, i) { self.tone(f, 0.15, "square", i * 0.08, 0.04); }); }
+  };
+
+  // ---------- Vistas ----------
+  var views = { map: $("view-map"), quiz: $("view-quiz"), result: $("view-result") };
+  function show(name) {
+    Object.keys(views).forEach(function (k) { views[k].classList.toggle("hidden", k !== name); });
+    current.view = name;
+  }
+  var current = { view: "map", regionId: null, run: [], idx: 0, lives: L.LIVES, answered: false, timer: null };
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 2600);
+  }
+
+  // ---------- HUD ----------
+  var lastLevel = L.levelFromXp(state.xp);
+  function renderHud() {
+    var level = L.levelFromXp(state.xp);
+    $("level-num").textContent = level;
+    $("level-title").textContent = L.titleForLevel(level);
+    $("xp-fill").style.width = L.xpIntoLevel(state.xp) / L.XP_PER_LEVEL * 100 + "%";
+    $("xp-text").textContent = L.xpIntoLevel(state.xp) + " / " + L.XP_PER_LEVEL + " XP";
+    $("xp-total").textContent = state.xp;
+    var sound = $("btn-sound");
+    sound.textContent = state.sound ? "🔊 Sonido" : "🔇 Sonido";
+    sound.setAttribute("aria-pressed", String(state.sound));
+    if (level > lastLevel) { Sound.level(); toast("¡Subes al nivel " + level + ": " + L.titleForLevel(level) + "!"); }
+    lastLevel = level;
+  }
+
+  // ---------- Mapa ----------
+  function defaultPosition() {
+    for (var i = 0; i < REGIONS.length; i++) {
+      if (L.isUnlocked(REGIONS, state, i) && !state.completed[REGIONS[i].id]) return REGIONS[i].id;
+    }
+    return REGIONS[REGIONS.length - 1].id;
+  }
+  function placeHero(regionId, animate) {
+    var r = regionById(regionId) || REGIONS[0];
+    var hero = $("hero");
+    if (!animate) hero.style.transition = "none";
+    hero.style.left = r.pos[0] + "%";
+    hero.style.top = r.pos[1] + "%";
+    if (!animate) { void hero.offsetWidth; hero.style.transition = ""; }
+    state.position = r.id;
+  }
+
+  function renderMap() {
+    var nodes = $("nodes"), paths = $("paths");
+    nodes.textContent = ""; paths.textContent = "";
+    var currentId = defaultPosition();
+
+    for (var i = 1; i < REGIONS.length; i++) {
+      var a = REGIONS[i - 1], b = REGIONS[i];
+      var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", a.pos[0]); line.setAttribute("y1", a.pos[1]);
+      line.setAttribute("x2", b.pos[0]); line.setAttribute("y2", b.pos[1]);
+      if (state.completed[a.id]) line.setAttribute("class", "done");
+      paths.appendChild(line);
+    }
+
+    REGIONS.forEach(function (r, idx) {
+      var unlocked = L.isUnlocked(REGIONS, state, idx);
+      var done = !!state.completed[r.id];
+      var b = el("button", "node" + (r.boss ? " boss" : "") + (unlocked ? "" : " locked") + (done ? " completed" : "") + (r.id === currentId ? " current" : ""));
+      b.type = "button";
+      b.style.left = r.pos[0] + "%";
+      b.style.top = r.pos[1] + "%";
+      b.setAttribute("aria-label", r.name + (done ? " (completada)" : unlocked ? "" : " (bloqueada)"));
+      b.title = r.desc;
+      b.appendChild(el("span", null, unlocked ? r.icon : "🔒"));
+      b.appendChild(el("span", "label", r.name));
+      if (done) b.appendChild(el("span", "check", "✓"));
+      b.addEventListener("click", function () { onNodeClick(r, unlocked); });
+      nodes.appendChild(b);
+    });
+
+    placeHero(state.position && regionById(state.position) ? state.position : currentId, false);
+  }
+
+  function onNodeClick(region, unlocked) {
+    Sound.click();
+    if (!unlocked) {
+      var prev = REGIONS[regionIndex(region.id) - 1];
+      toast("Bloqueada: completa antes «" + prev.name + "».");
+      return;
+    }
+    if (current.timer) return;
+    var moving = state.position !== region.id;
+    placeHero(region.id, true);
+    save();
+    current.timer = setTimeout(function () { current.timer = null; startRun(region.id); }, moving ? 750 : 150);
+  }
+
+  // ---------- Partida ----------
+  function startRun(regionId) {
+    var region = regionById(regionId);
+    current.regionId = regionId;
+    current.run = L.pickRun(QUESTIONS[regionId], region.run);
+    current.idx = 0;
+    current.lives = L.LIVES;
+    $("quiz-title").textContent = region.icon + " " + region.name;
+    show("quiz");
+    renderQuestion();
+  }
+
+  function renderLives() {
+    var s = "";
+    for (var i = 0; i < L.LIVES; i++) s += i < current.lives ? "❤️" : "🖤";
+    $("lives").textContent = s;
+    $("lives").setAttribute("aria-label", current.lives + " vidas");
+  }
+
+  function renderQuestion() {
+    var q = current.run[current.idx];
+    current.answered = false;
+    renderLives();
+    $("progress-fill").style.width = current.idx / current.run.length * 100 + "%";
+    $("progress-text").textContent = "Pregunta " + (current.idx + 1) + " de " + current.run.length;
+    $("q-art").textContent = "";   // la referencia se revela tras responder, para no dar pistas
+    $("q-text").textContent = q.q;
+    $("feedback").classList.add("hidden");
+    $("btn-next").classList.add("hidden");
+    var box = $("options");
+    box.textContent = "";
+    q.o.forEach(function (text, i) {
+      var b = el("button", "option");
+      b.type = "button";
+      b.appendChild(el("span", "key", String(i + 1)));
+      b.appendChild(el("span", null, text));
+      b.addEventListener("click", function () { answer(i); });
+      box.appendChild(b);
+    });
+  }
+
+  function answer(i) {
+    if (current.answered) return;
+    current.answered = true;
+    var q = current.run[current.idx];
+    var correct = i === q.a;
+    var buttons = $("options").children;
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].disabled = true;
+      if (k === q.a) buttons[k].classList.add("correct");
+      else if (k === i) buttons[k].classList.add("wrong");
+    }
+    L.recordAnswer(state, current.regionId, correct);
+    if (!correct) current.lives -= 1;
+    renderLives();
+
+    var fb = $("feedback");
+    fb.className = "feedback " + (correct ? "ok" : "bad");
+    fb.textContent = (correct ? "¡Correcto! +" + L.XP_CORRECT + " XP. " : "Incorrecto. ") + "Referencia: " + q.art + ".";
+    $("q-art").textContent = q.art;
+
+    var last = current.idx + 1 >= current.run.length;
+    var next = $("btn-next");
+    next.textContent = current.lives <= 0 || last ? "Ver resultado →" : "Siguiente →";
+    next.classList.remove("hidden");
+    next.focus({ preventScroll: true });
+
+    if (correct) Sound.correct(); else Sound.wrong();
+    save();
+    renderHud();
+  }
+
+  function next() {
+    if (!current.answered) return;
+    if (current.lives <= 0) return finish(false);
+    if (current.idx + 1 >= current.run.length) return finish(true);
+    current.idx += 1;
+    renderQuestion();
+  }
+
+  function finish(won) {
+    var region = regionById(current.regionId);
+    var firstTime = false;
+    $("progress-fill").style.width = "100%";
+    if (won) firstTime = L.completeRegion(state, region.id);
+    var unlocked = L.checkAchievements(state, REGIONS);
+    save();
+    renderHud();
+
+    $("result-icon").textContent = won ? (region.boss ? "🏆" : "🎉") : "💀";
+    $("result-title").textContent = won ? (region.boss ? "¡Has derrotado al Tribunal Constitucional Maestro!" : "¡Región conquistada!") : "Derrota";
+    var txt;
+    if (won) {
+      txt = region.name + " superada" + (firstTime ? " (+" + L.XP_REGION + " XP de bonus)." : ".");
+      var idx = regionIndex(region.id);
+      if (firstTime && idx + 1 < REGIONS.length) txt += " Se desbloquea «" + REGIONS[idx + 1].name + "».";
+      if (!firstTime) txt += " Ya la habías completado: sigues sumando XP por cada acierto.";
+    } else {
+      txt = "Te has quedado sin vidas en «" + region.name + "». Repasa y vuelve a intentarlo: las preguntas cambian en cada intento.";
+    }
+    $("result-text").textContent = txt;
+
+    var ach = $("result-achievements");
+    ach.textContent = "";
+    unlocked.forEach(function (id) {
+      var a = L.ACHIEVEMENTS.filter(function (x) { return x.id === id; })[0];
+      ach.appendChild(el("div", null, "🏅 Logro: " + a.name));
+    });
+
+    if (won) Sound.win(); else Sound.lose();
+    show("result");
+  }
+
+  function toMap() {
+    if (current.timer) { clearTimeout(current.timer); current.timer = null; }
+    renderMap();
+    show("map");
+  }
+
+  // ---------- Estadísticas ----------
+  function renderStats() {
+    var body = $("stats-body");
+    body.textContent = "";
+    var totalA = 0, totalC = 0;
+    REGIONS.forEach(function (r) {
+      var s = state.stats[r.id] || { answered: 0, correct: 0 };
+      totalA += s.answered; totalC += s.correct;
+      var pct = s.answered ? Math.round(s.correct / s.answered * 100) : 0;
+      var tr = el("tr");
+      tr.appendChild(el("td", null, r.icon + " " + r.name + (state.completed[r.id] ? " ✓" : "")));
+      tr.appendChild(el("td", null, String(s.answered)));
+      tr.appendChild(el("td", null, String(s.correct)));
+      tr.appendChild(el("td", null, s.answered ? pct + "%" : "–"));
+      var td = el("td");
+      var bar = el("span", "bar"), fill = document.createElement("i");
+      fill.style.width = pct + "%";
+      bar.appendChild(fill); td.appendChild(bar); tr.appendChild(td);
+      body.appendChild(tr);
+    });
+    var pctAll = totalA ? Math.round(totalC / totalA * 100) : 0;
+    $("stats-summary").textContent = "Total: " + totalC + "/" + totalA + " aciertos (" + pctAll + "%) · Mejor racha: " + state.bestStreak + " · Racha actual: " + state.streak;
+
+    var list = $("ach-list");
+    list.textContent = "";
+    L.ACHIEVEMENTS.forEach(function (a) {
+      var on = !!state.achievements[a.id];
+      list.appendChild(el("li", on ? "" : "off", (on ? "🏅 " : "🔒 ") + a.name + " — " + a.desc));
+    });
+  }
+
+  // ---------- Eventos ----------
+  $("btn-stats").addEventListener("click", function () { Sound.click(); renderStats(); $("dlg-stats").showModal(); });
+  $("btn-close-stats").addEventListener("click", function () { $("dlg-stats").close(); });
+  $("btn-sound").addEventListener("click", function () {
+    state.sound = !state.sound; save(); renderHud(); if (state.sound) Sound.click();
+  });
+  $("btn-reset").addEventListener("click", function () {
+    if (!window.confirm("¿Borrar todo el progreso? Esta acción no se puede deshacer.")) return;
+    state = L.newState(); lastLevel = 1; save();
+    $("dlg-stats").close(); renderHud(); toMap(); toast("Progreso borrado.");
+  });
+  $("btn-back").addEventListener("click", function () { Sound.click(); toMap(); });
+  $("btn-map").addEventListener("click", function () { Sound.click(); toMap(); });
+  $("btn-retry").addEventListener("click", function () { Sound.click(); startRun(current.regionId); });
+  $("btn-next").addEventListener("click", next);
+
+  document.addEventListener("keydown", function (e) {
+    if (current.view !== "quiz" || $("dlg-stats").open) return;
+    if (!current.answered && e.key >= "1" && e.key <= "4") {
+      answer(Number(e.key) - 1);
+    } else if (current.answered && (e.key === "Enter" || e.key === " ")) {
+      if (document.activeElement === $("btn-next")) return;   // el botón ya gestiona su propio clic
+      e.preventDefault(); next();
+    }
+  });
+
+  // ---------- Inicio ----------
+  renderHud();
+  renderMap();
+  show("map");
+})();

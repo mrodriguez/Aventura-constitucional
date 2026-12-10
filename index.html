@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Aventura Constitucional</title>
+  <meta name="description" content="RPG educativo para preparar oposiciones: conquista el Reino Constitucional.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hud">
+    <div class="hud-left">
+      <h1>⚔️ La Aventura Constitucional</h1>
+      <div class="level-line"><span id="level-title">Aspirante</span> · Nivel <strong id="level-num">1</strong></div>
+    </div>
+    <div class="xp" aria-label="Experiencia">
+      <div class="xp-bar"><div id="xp-fill"></div></div>
+      <div class="xp-text"><span id="xp-text">0 / 100 XP</span> · <span id="xp-total">0</span> XP total</div>
+    </div>
+    <nav class="hud-actions">
+      <button id="btn-stats" type="button">📊 Estadísticas</button>
+      <button id="btn-sound" type="button" aria-pressed="true">🔊 Sonido</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-map" class="view">
+      <p class="story">Eres un aspirante a funcionario. El conocimiento del Reino Constitucional se ha perdido: recupéralo región a región.</p>
+      <div class="map" id="map" role="group" aria-label="Mapa del Reino Constitucional">
+        <svg class="paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g id="paths"></g></svg>
+        <div id="nodes"></div>
+        <div id="hero" class="hero" aria-hidden="true">🧙</div>
+      </div>
+      <p class="hint">Toca una región desbloqueada para entrar. Supera todas las preguntas sin quedarte sin vidas.</p>
+    </section>
+
+    <section id="view-quiz" class="view hidden">
+      <div class="quiz-top">
+        <button id="btn-back" type="button" class="ghost">← Mapa</button>
+        <div class="quiz-title" id="quiz-title"></div>
+        <div class="lives" id="lives" aria-label="Vidas"></div>
+      </div>
+      <div class="progress"><div id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text"></div>
+      <article class="card">
+        <p class="article-ref" id="q-art"></p>
+        <h2 id="q-text"></h2>
+        <div class="options" id="options"></div>
+        <div id="feedback" class="feedback hidden" role="status"></div>
+        <button id="btn-next" type="button" class="primary hidden">Siguiente →</button>
+      </article>
+      <p class="hint">Atajos: teclas 1–4 para responder, Enter para continuar.</p>
+    </section>
+
+    <section id="view-result" class="view hidden">
+      <article class="card result">
+        <div class="result-icon" id="result-icon"></div>
+        <h2 id="result-title"></h2>
+        <p id="result-text"></p>
+        <div id="result-achievements"></div>
+        <div class="result-actions">
+          <button id="btn-retry" type="button" class="ghost">Reintentar</button>
+          <button id="btn-map" type="button" class="primary">Volver al mapa</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="dlg-stats">
+    <h2>Estadísticas por título</h2>
+    <table class="stats">
+      <thead><tr><th>Región</th><th>Resp.</th><th>Aciertos</th><th>%</th><th></th></tr></thead>
+      <tbody id="stats-body"></tbody>
+    </table>
+    <p id="stats-summary" class="hint"></p>
+    <h3>Logros</h3>
+    <ul id="ach-list" class="ach"></ul>
+    <div class="dlg-actions">
+      <button id="btn-reset" type="button" class="danger">Borrar progreso</button>
+      <button id="btn-close-stats" type="button" class="primary">Cerrar</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

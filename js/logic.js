@@ -1,0 +1,104 @@
+/* Lógica pura del juego (sin DOM), para poder probarla con node. */
+(function (root) {
+  const XP_CORRECT = 10;
+  const XP_REGION = 40;
+  const LIVES = 3;
+  const XP_PER_LEVEL = 100;
+  const TITLES = ["Aspirante", "Opositor novato", "Opositor", "Letrado aprendiz", "Constitucionalista", "Maestro del Reino", "Constitucionalista Legendario"];
+
+  const ACHIEVEMENTS = [
+    { id: "first_correct", name: "Primer artículo dominado", desc: "Acierta tu primera pregunta." },
+    { id: "streak10", name: "10 respuestas seguidas", desc: "Encadena 10 aciertos sin fallar." },
+    { id: "master_t1", name: "Maestro del Título I", desc: "Completa la región Derechos y Libertades." },
+    { id: "expert", name: "Experto Constitucional", desc: "Completa 5 regiones." },
+    { id: "legend", name: "Constitucionalista Legendario", desc: "Completa las 10 regiones." }
+  ];
+
+  function levelFromXp(xp) { return 1 + Math.floor(Math.max(0, xp) / XP_PER_LEVEL); }
+  function xpIntoLevel(xp) { return Math.max(0, xp) % XP_PER_LEVEL; }
+  function titleForLevel(level) { return TITLES[Math.min(Math.max(level, 1), TITLES.length) - 1]; }
+
+  function shuffle(arr, rnd) {
+    rnd = rnd || Math.random;
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /** Elige n preguntas al azar y baraja las opciones, recalculando el índice correcto. */
+  function pickRun(bank, n, rnd) {
+    return shuffle(bank, rnd).slice(0, n).map(function (q) {
+      const order = shuffle(q.o.map(function (_, i) { return i; }), rnd);
+      return { q: q.q, art: q.art, o: order.map(function (i) { return q.o[i]; }), a: order.indexOf(q.a) };
+    });
+  }
+
+  function newState() {
+    return { version: 1, xp: 0, position: null, completed: {}, stats: {}, streak: 0, bestStreak: 0, achievements: {}, sound: true };
+  }
+
+  function migrate(raw) {
+    const base = newState();
+    if (!raw || typeof raw !== "object") return base;
+    return {
+      version: 1,
+      xp: Number.isFinite(raw.xp) ? Math.max(0, raw.xp) : 0,
+      position: typeof raw.position === "string" ? raw.position : null,
+      completed: raw.completed && typeof raw.completed === "object" ? raw.completed : {},
+      stats: raw.stats && typeof raw.stats === "object" ? raw.stats : {},
+      streak: Number.isFinite(raw.streak) ? raw.streak : 0,
+      bestStreak: Number.isFinite(raw.bestStreak) ? raw.bestStreak : 0,
+      achievements: raw.achievements && typeof raw.achievements === "object" ? raw.achievements : {},
+      sound: raw.sound !== false
+    };
+  }
+
+  function isUnlocked(regions, state, index) {
+    return index === 0 || !!state.completed[regions[index - 1].id];
+  }
+
+  function recordAnswer(state, regionId, correct) {
+    const s = state.stats[regionId] || (state.stats[regionId] = { answered: 0, correct: 0 });
+    s.answered += 1;
+    if (correct) {
+      s.correct += 1;
+      state.xp += XP_CORRECT;
+      state.streak += 1;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    } else {
+      state.streak = 0;
+    }
+    return state;
+  }
+
+  /** Marca la región como completada. Devuelve true solo la primera vez (y suma el bonus). */
+  function completeRegion(state, regionId) {
+    if (state.completed[regionId]) return false;
+    state.completed[regionId] = true;
+    state.xp += XP_REGION;
+    return true;
+  }
+
+  /** Devuelve los logros recién desbloqueados y los marca en el estado. */
+  function checkAchievements(state, regions) {
+    const unlocked = [];
+    function grant(id, cond) {
+      if (cond && !state.achievements[id]) { state.achievements[id] = true; unlocked.push(id); }
+    }
+    const totalCorrect = Object.keys(state.stats).reduce(function (n, k) { return n + state.stats[k].correct; }, 0);
+    const done = regions.filter(function (r) { return state.completed[r.id]; }).length;
+    grant("first_correct", totalCorrect >= 1);
+    grant("streak10", state.bestStreak >= 10);
+    grant("master_t1", !!state.completed.derechos);
+    grant("expert", done >= 5);
+    grant("legend", done >= regions.length);
+    return unlocked;
+  }
+
+  const api = { XP_CORRECT, XP_REGION, LIVES, XP_PER_LEVEL, ACHIEVEMENTS, levelFromXp, xpIntoLevel, titleForLevel, shuffle, pickRun, newState, migrate, isUnlocked, recordAnswer, completeRegion, checkAchievements };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Logic = api;
+})(typeof window !== "undefined" ? window : globalThis);
