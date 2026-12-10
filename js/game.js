@@ -6,6 +6,9 @@
   var QUESTIONS = window.QUESTIONS;
   var STORAGE_KEY = "aventura-constitucional:v1";
 
+  // ---------- Sprites (con respaldo a emoji si el navegador no puede dibujarlos) ----------
+  function spriteImg(name, cls) { return window.Sprites ? window.Sprites.img(name, cls) : null; }
+
   // ---------- Utilidades ----------
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -134,7 +137,13 @@
       b.style.top = r.pos[1] + "%";
       b.setAttribute("aria-label", r.name + (done ? " (completada)" : unlocked ? "" : " (bloqueada)"));
       b.title = r.desc;
-      b.appendChild(el("span", null, unlocked ? r.icon : "🔒"));
+      var spr = spriteImg("land-" + r.id, "sprite-node");
+      if (spr) {
+        b.appendChild(spr);
+        if (!unlocked) b.appendChild(el("span", "lock", "🔒"));
+      } else {
+        b.appendChild(el("span", null, unlocked ? r.icon : "🔒"));
+      }
       b.appendChild(el("span", "label", r.name));
       if (done) b.appendChild(el("span", "check", "✓"));
       b.addEventListener("click", function () { onNodeClick(r, unlocked); });
@@ -170,7 +179,10 @@
   function showNpc(regionId) {
     var r = regionById(regionId);
     current.regionId = regionId;
-    $("npc-avatar").textContent = r.npc.icon;
+    var av = $("npc-avatar");
+    av.textContent = "";
+    var npcSprite = spriteImg("npc-" + regionId, "sprite-npc");
+    if (npcSprite) av.appendChild(npcSprite); else av.textContent = r.npc.icon;
     $("npc-name").textContent = r.npc.name;
     $("npc-region").textContent = r.icon + " " + r.name + " · " + r.desc;
     $("npc-tip").textContent = "«" + r.npc.tip + "»";
@@ -406,6 +418,8 @@
   });
 
   // ---------- Inicio ----------
+  var heroSprite = spriteImg("hero", "sprite-hero");
+  if (heroSprite) { $("hero").textContent = ""; $("hero").appendChild(heroSprite); }
   renderHud();
   renderMap();
   show("map");

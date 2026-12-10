@@ -9,8 +9,12 @@ Personaje en el mapa, guardado automático, sonidos, 80 preguntas, estadísticas
 ## v0.3 ✅
 NPC por región con pista, misión secundaria de región perfecta y estética pixel.
 
-## v0.4 — Arte y mundo
-- [ ] Sprites pixel art propios (tiles de bosque, castillo y ciudad)
+## v0.4 ✅
+Sprites pixel art propios (héroe, 10 NPC, 10 edificios).
+
+## v0.5 — Mundo y misiones
+- [ ] Tiles de terreno (bosque, caminos, agua) para el fondo del mapa
+- [ ] Animación de caminar del personaje
 - [ ] Más misiones secundarias (rachas, tiempo, repaso)
 - [x] 20 preguntas por región (200 en total); ampliar a más es opcional
 

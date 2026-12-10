@@ -170,3 +170,12 @@ table.stats { width: 100%; border-collapse: collapse; font-size: .9rem; }
 }
 .npc-mission { margin: 0 0 6px; color: var(--ok); font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .npc-avatar, .hero { animation: none; } }
+
+/* ---------- v0.4: sprites ---------- */
+.sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: block; user-select: none; -webkit-user-drag: none; }
+.node .sprite-node { width: 82%; height: 82%; pointer-events: none; }
+.node.locked .sprite-node { filter: grayscale(1) brightness(.55); }
+.node .lock { position: absolute; right: -4px; bottom: -4px; font-size: .85rem; line-height: 1; background: #0009; border-radius: 3px; padding: 2px; }
+.hero .sprite-hero { width: clamp(30px, 6.5vw, 46px); height: auto; filter: drop-shadow(0 3px 0 #0008); }
+.npc-avatar .sprite-npc { width: 128px; height: 128px; margin: 0 auto; }
+@media (max-width: 640px) { .npc-avatar .sprite-npc { width: 104px; height: 104px; } }

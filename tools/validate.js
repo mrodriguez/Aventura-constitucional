@@ -2,6 +2,7 @@
 const assert = require("assert");
 const { REGIONS, QUESTIONS } = require("../js/questions.js");
 const L = require("../js/logic.js");
+const S = require("../js/sprites.js");
 
 let errors = 0;
 function check(cond, msg) { if (!cond) { errors++; console.error("✗ " + msg); } }
@@ -30,6 +31,23 @@ REGIONS.forEach(function (r) {
 check(new Set(REGIONS.map(function (r) { return r.id; })).size === REGIONS.length, "IDs de región duplicados");
 check(REGIONS.filter(function (r) { return r.boss; }).length === 1, "Debe haber exactamente un jefe final");
 Object.keys(QUESTIONS).forEach(function (k) { check(REGIONS.some(function (r) { return r.id === k; }), "Preguntas huérfanas: " + k); });
+
+// --- Sprites ---
+S.names().forEach(function (n) {
+  const rows = S.pixels(n), pal = S.palette(n);
+  check(rows && rows.length === S.SIZE, "Sprite " + n + ": debe tener " + S.SIZE + " filas");
+  if (!rows) return;
+  rows.forEach(function (r, i) {
+    check(r.length === S.SIZE, "Sprite " + n + " fila " + i + ": mide " + r.length + " en vez de " + S.SIZE);
+    r.split("").forEach(function (c) { if (c !== ".") check(pal[c], "Sprite " + n + ": color desconocido '" + c + "'"); });
+  });
+  check(rows.join("").replace(/\./g, "").length > 20, "Sprite " + n + ": casi vacío");
+});
+REGIONS.forEach(function (r) {
+  check(S.pixels("npc-" + r.id), "Falta el sprite del NPC de " + r.id);
+  check(S.pixels("land-" + r.id), "Falta el edificio de " + r.id);
+});
+check(S.pixels("hero"), "Falta el sprite del héroe");
 
 // --- Lógica ---
 function seeded(seed) { let s = seed; return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
