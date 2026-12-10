@@ -67,7 +67,7 @@
     Object.keys(views).forEach(function (k) { views[k].classList.toggle("hidden", k !== name); });
     current.view = name;
   }
-  var current = { view: "map", regionId: null, run: [], idx: 0, lives: L.LIVES, answered: false, timer: null };
+  var current = { view: "map", regionId: null, review: false, run: [], idx: 0, lives: L.LIVES, answered: false, timer: null };
 
   var toastTimer = null;
   function toast(msg) {
@@ -142,6 +142,14 @@
     });
 
     placeHero(state.position && regionById(state.position) ? state.position : currentId, false);
+    renderReviewButton();
+  }
+
+  function renderReviewButton() {
+    var n = L.failedQuestions(state, QUESTIONS).length;
+    var b = $("btn-review");
+    b.classList.toggle("hidden", n === 0);
+    b.textContent = "🔁 Repaso de falladas (" + n + ")";
   }
 
   function onNodeClick(region, unlocked) {
@@ -159,10 +167,24 @@
   }
 
   // ---------- Partida ----------
+  function startReview() {
+    var bank = L.failedQuestions(state, QUESTIONS);
+    if (!bank.length) { toast("No tienes preguntas falladas pendientes."); return; }
+    current.review = true;
+    current.regionId = null;
+    current.run = L.pickRun(bank, Math.min(5, bank.length));
+    current.idx = 0;
+    current.lives = L.LIVES;
+    $("quiz-title").textContent = "🔁 Repaso de falladas";
+    show("quiz");
+    renderQuestion();
+  }
+
   function startRun(regionId) {
     var region = regionById(regionId);
+    current.review = false;
     current.regionId = regionId;
-    current.run = L.pickRun(QUESTIONS[regionId], region.run);
+    current.run = L.pickRun(QUESTIONS[regionId], region.run).map(function (q) { q.r = regionId; return q; });
     current.idx = 0;
     current.lives = L.LIVES;
     $("quiz-title").textContent = region.icon + " " + region.name;
@@ -210,7 +232,7 @@
       if (k === q.a) buttons[k].classList.add("correct");
       else if (k === i) buttons[k].classList.add("wrong");
     }
-    L.recordAnswer(state, current.regionId, correct);
+    L.recordAnswer(state, q.r || current.regionId, correct, q.q);
     if (!correct) current.lives -= 1;
     renderLives();
 
@@ -238,7 +260,21 @@
     renderQuestion();
   }
 
+  function finishReview(won) {
+    var left = L.failedQuestions(state, QUESTIONS).length;
+    $("progress-fill").style.width = "100%";
+    save(); renderHud();
+    $("result-icon").textContent = won ? "📚" : "💀";
+    $("result-title").textContent = won ? "Repaso completado" : "Derrota en el repaso";
+    $("result-text").textContent = (won ? "Has repasado la tanda. " : "Te has quedado sin vidas. ") +
+      (left ? "Te quedan " + left + " preguntas falladas por repasar." : "No te queda ninguna pregunta fallada: ¡al día!");
+    $("result-achievements").textContent = "";
+    if (won) Sound.win(); else Sound.lose();
+    show("result");
+  }
+
   function finish(won) {
+    if (current.review) return finishReview(won);
     var region = regionById(current.regionId);
     var firstTime = false;
     $("progress-fill").style.width = "100%";
@@ -328,7 +364,11 @@
   });
   $("btn-back").addEventListener("click", function () { Sound.click(); toMap(); });
   $("btn-map").addEventListener("click", function () { Sound.click(); toMap(); });
-  $("btn-retry").addEventListener("click", function () { Sound.click(); startRun(current.regionId); });
+  $("btn-retry").addEventListener("click", function () {
+    Sound.click();
+    if (current.review) startReview(); else startRun(current.regionId);
+  });
+  $("btn-review").addEventListener("click", function () { Sound.click(); startReview(); });
   $("btn-next").addEventListener("click", next);
 
   document.addEventListener("keydown", function (e) {

@@ -131,3 +131,6 @@ table.stats { width: 100%; border-collapse: collapse; font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) {
   .hero, #xp-fill, #progress-fill { transition: none; animation: none; }
 }
+
+.review-row { display: flex; justify-content: center; margin: 12px 0 0; }
+#btn-review { border-color: var(--gold); }

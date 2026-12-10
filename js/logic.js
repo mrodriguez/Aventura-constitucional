@@ -32,12 +32,12 @@
   function pickRun(bank, n, rnd) {
     return shuffle(bank, rnd).slice(0, n).map(function (q) {
       const order = shuffle(q.o.map(function (_, i) { return i; }), rnd);
-      return { q: q.q, art: q.art, o: order.map(function (i) { return q.o[i]; }), a: order.indexOf(q.a) };
+      return { q: q.q, art: q.art, r: q.r, o: order.map(function (i) { return q.o[i]; }), a: order.indexOf(q.a) };
     });
   }
 
   function newState() {
-    return { version: 1, xp: 0, position: null, completed: {}, stats: {}, streak: 0, bestStreak: 0, achievements: {}, sound: true };
+    return { version: 1, xp: 0, position: null, completed: {}, stats: {}, failed: {}, streak: 0, bestStreak: 0, achievements: {}, sound: true };
   }
 
   function migrate(raw) {
@@ -49,6 +49,7 @@
       position: typeof raw.position === "string" ? raw.position : null,
       completed: raw.completed && typeof raw.completed === "object" ? raw.completed : {},
       stats: raw.stats && typeof raw.stats === "object" ? raw.stats : {},
+      failed: raw.failed && typeof raw.failed === "object" ? raw.failed : {},
       streak: Number.isFinite(raw.streak) ? raw.streak : 0,
       bestStreak: Number.isFinite(raw.bestStreak) ? raw.bestStreak : 0,
       achievements: raw.achievements && typeof raw.achievements === "object" ? raw.achievements : {},
@@ -56,12 +57,31 @@
     };
   }
 
+  /** Preguntas falladas aún pendientes, como objetos de pregunta con su región (r). */
+  function failedQuestions(state, questions) {
+    const out = [];
+    Object.keys(state.failed || {}).forEach(function (rid) {
+      (state.failed[rid] || []).forEach(function (text) {
+        const q = (questions[rid] || []).filter(function (x) { return x.q === text; })[0];
+        if (q) out.push({ q: q.q, o: q.o, a: q.a, art: q.art, r: rid });
+      });
+    });
+    return out;
+  }
+
   function isUnlocked(regions, state, index) {
     return index === 0 || !!state.completed[regions[index - 1].id];
   }
 
-  function recordAnswer(state, regionId, correct) {
+  /** Registra una respuesta. Con qText, además mantiene la lista de preguntas falladas (para el modo repaso). */
+  function recordAnswer(state, regionId, correct, qText) {
     const s = state.stats[regionId] || (state.stats[regionId] = { answered: 0, correct: 0 });
+    if (qText) {
+      const list = state.failed[regionId] || (state.failed[regionId] = []);
+      const at = list.indexOf(qText);
+      if (correct && at >= 0) list.splice(at, 1);
+      if (!correct && at < 0) list.push(qText);
+    }
     s.answered += 1;
     if (correct) {
       s.correct += 1;
@@ -98,7 +118,7 @@
     return unlocked;
   }
 
-  const api = { XP_CORRECT, XP_REGION, LIVES, XP_PER_LEVEL, ACHIEVEMENTS, levelFromXp, xpIntoLevel, titleForLevel, shuffle, pickRun, newState, migrate, isUnlocked, recordAnswer, completeRegion, checkAchievements };
+  const api = { XP_CORRECT, XP_REGION, LIVES, XP_PER_LEVEL, ACHIEVEMENTS, levelFromXp, xpIntoLevel, titleForLevel, shuffle, pickRun, newState, migrate, isUnlocked, failedQuestions, recordAnswer, completeRegion, checkAchievements };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;
 })(typeof window !== "undefined" ? window : globalThis);

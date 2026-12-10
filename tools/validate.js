@@ -83,6 +83,20 @@ assert.deepStrictEqual(L.migrate(null), L.newState());
 assert.strictEqual(L.migrate({ xp: "mucho" }).xp, 0);
 assert.strictEqual(L.migrate({ xp: 70 }).xp, 70);
 
+
+// Modo repaso: se apuntan las falladas y se quitan al acertarlas
+st = L.newState();
+L.recordAnswer(st, "preliminar", false, QUESTIONS.preliminar[0].q);
+L.recordAnswer(st, "preliminar", false, QUESTIONS.preliminar[0].q);
+L.recordAnswer(st, "derechos", false, QUESTIONS.derechos[1].q);
+assert.strictEqual(st.failed.preliminar.length, 1, "No se duplican las falladas");
+let fq = L.failedQuestions(st, QUESTIONS);
+assert.strictEqual(fq.length, 2);
+assert.ok(fq.some(function (q) { return q.r === "derechos"; }));
+L.recordAnswer(st, "preliminar", true, QUESTIONS.preliminar[0].q);
+assert.strictEqual(L.failedQuestions(st, QUESTIONS).length, 1, "Acertar la quita del repaso");
+assert.strictEqual(L.migrate({ xp: 5 }).failed && Object.keys(L.migrate({ xp: 5 }).failed).length, 0);
+
 if (errors) { console.error("\n" + errors + " error(es) en el banco de preguntas."); process.exit(1); }
 const total = Object.keys(QUESTIONS).reduce(function (n, k) { return n + QUESTIONS[k].length; }, 0);
 console.log("✓ OK: " + total + " preguntas en " + REGIONS.length + " regiones; lógica verificada.");
