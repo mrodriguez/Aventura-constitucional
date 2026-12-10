@@ -57,7 +57,7 @@ node tools/validate.js
 
 Comprueba 4 opciones distintas, índice válido, referencia al artículo, duplicados y que cada región tenga suficientes preguntas.
 
-> Aviso: las preguntas están redactadas a partir del texto de la CE, pero conviene contrastarlas con la versión vigente del BOE antes de usarlas para estudiar.
+> Verificación: las 200 preguntas se contrastaron el 10/12/2026 con el texto de la CE publicado por el Ministerio de la Presidencia (edición 2025, con la reforma del art. 49). No se detectó ningún error en cifras, plazos, mayorías ni órganos. Si la Constitución se reforma, hay que revisarlas.
 
 ## Licencia
 
