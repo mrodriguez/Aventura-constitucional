@@ -66,7 +66,7 @@ main { max-width: 920px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
 .node.current { border-color: var(--gold); box-shadow: 0 0 0 4px #f2c14e44; }
 .node.boss { width: clamp(54px, 10vw, 80px); border-color: #c44; }
 .node .label {
-  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; white-space: nowrap;
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; width: max-content; max-width: 22vw; text-align: center; line-height: 1.2;
   font-size: clamp(.58rem, 1.6vw, .75rem); color: var(--ink); background: #000a; padding: 1px 6px; border-radius: 6px; pointer-events: none;
 }
 .node .check { position: absolute; top: -6px; right: -6px; font-size: .8rem; background: var(--ok); color: #04210f; border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; }

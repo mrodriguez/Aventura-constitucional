@@ -12,9 +12,9 @@
     { id: "gobierno",    name: "El Gobierno",              icon: "⚙️", pos: [52, 48], run: 5, desc: "Arts. 97–107. La fortaleza del Ejecutivo." },
     { id: "judicial",    name: "Poder Judicial",           icon: "⚖️", pos: [52, 24], run: 5, desc: "Arts. 117–127. El bosque de los tribunales." },
     { id: "territorial", name: "Organización Territorial", icon: "🏔️", pos: [72, 36], run: 5, desc: "Arts. 137–158. Las montañas de las autonomías." },
-    { id: "economia",    name: "Economía y Hacienda",      icon: "💰", pos: [86, 54], run: 5, desc: "Arts. 128–136. El mercado del Reino." },
+    { id: "economia",    name: "Economía y Hacienda",      icon: "💰", pos: [82, 54], run: 5, desc: "Arts. 128–136. El mercado del Reino." },
     { id: "reforma",     name: "Reforma Constitucional",   icon: "🔥", pos: [74, 74], run: 5, desc: "Arts. 166–169. La forja de la Constitución." },
-    { id: "tribunal",    name: "Tribunal Constitucional Maestro", icon: "🐉", pos: [88, 14], run: 7, boss: true, desc: "Arts. 159–165. El guardián final del Reino." }
+    { id: "tribunal",    name: "Tribunal Constitucional Maestro", icon: "🐉", pos: [82, 14], run: 7, boss: true, desc: "Arts. 159–165. El guardián final del Reino." }
   ];
 
   const QUESTIONS = {
