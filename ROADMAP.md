@@ -12,7 +12,7 @@ NPC por región con pista, misión secundaria de región perfecta y estética pi
 ## v0.4 — Arte y mundo
 - [ ] Sprites pixel art propios (tiles de bosque, castillo y ciudad)
 - [ ] Más misiones secundarias (rachas, tiempo, repaso)
-- [ ] Más preguntas por región (hoy 14–20 por región; la de Reforma tiene 14)
+- [x] 20 preguntas por región (200 en total); ampliar a más es opcional
 
 ## v1.0 — Constitución completa
 - [ ] Banco que cubra todos los títulos de la CE

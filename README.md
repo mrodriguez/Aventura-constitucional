@@ -21,7 +21,7 @@ Web app sin dependencias (HTML + CSS + JavaScript). Funciona abriendo `index.htm
 | XP, niveles y vidas | ✅ |
 | Guardado automático (LocalStorage) | ✅ |
 | Sonidos (WebAudio, con interruptor) | ✅ |
-| 194 preguntas en 10 regiones | ✅ |
+| 200 preguntas en 10 regiones | ✅ |
 | Modo repaso de preguntas falladas | ✅ |
 | Un NPC por región con pista de estudio | ✅ |
 | Misión secundaria: región perfecta (+20 XP) | ✅ |

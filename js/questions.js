@@ -390,7 +390,19 @@
       { q: "En 1992 se reformó el art. 13.2 CE para:",
         o: ["Extender a los extranjeros el derecho de sufragio pasivo en las elecciones municipales", "Regular la estabilidad presupuestaria", "Reconocer la cooficialidad de otras lenguas", "Equiparar la edad de voto a los dieciocho años"], a: 0, art: "Reforma de 1992" },
       { q: "En 2024 se reformó el art. 49 CE para:",
-        o: ["Sustituir el término «disminuidos» por «personas con discapacidad»", "Incorporar el principio de estabilidad presupuestaria", "Modificar el orden de sucesión a la Corona", "Reconocer el derecho a la vivienda como derecho fundamental"], a: 0, art: "Reforma de 2024" }
+        o: ["Sustituir el término «disminuidos» por «personas con discapacidad»", "Incorporar el principio de estabilidad presupuestaria", "Modificar el orden de sucesión a la Corona", "Reconocer el derecho a la vivienda como derecho fundamental"], a: 0, art: "Reforma de 2024" },
+      { q: "Según el art. 166 CE, la iniciativa de reforma constitucional NO puede ejercerse mediante:",
+        o: ["La iniciativa legislativa popular", "La iniciativa del Gobierno", "La iniciativa del Senado", "La iniciativa de las Asambleas de las Comunidades Autónomas"], a: 0, art: "Art. 166" },
+      { q: "Una reforma parcial que afecte al Título II (De la Corona) debe seguir el procedimiento:",
+        o: ["Agravado del art. 168", "Ordinario del art. 167", "Ordinario con referéndum facultativo", "De ley orgánica con mayoría absoluta"], a: 0, art: "Art. 168.1" },
+      { q: "Una reforma parcial que afecte al Título VIII (De la Organización Territorial) debe seguir el procedimiento:",
+        o: ["Ordinario del art. 167", "Agravado del art. 168", "De ley orgánica con mayoría absoluta", "Agravado, pero sin referéndum"], a: 0, art: "Art. 167" },
+      { q: "En el procedimiento ordinario, el referéndum de ratificación se solicita dentro de los siguientes días a la aprobación de la reforma:",
+        o: ["Quince", "Diez", "Treinta", "Sesenta"], a: 0, art: "Art. 167.3" },
+      { q: "El Título X de la Constitución se titula:",
+        o: ["De la reforma constitucional", "De las disposiciones finales", "Del Tribunal Constitucional", "De la Corona"], a: 0, art: "Título X" },
+      { q: "Una reforma que afecte a los derechos fundamentales y libertades públicas (Sección 1.ª del Capítulo II del Título I) debe seguir el procedimiento:",
+        o: ["Agravado del art. 168", "Ordinario del art. 167", "De ley orgánica con mayoría absoluta", "Ordinario, con referéndum obligatorio"], a: 0, art: "Art. 168.1" }
     ],
 
     tribunal: [
