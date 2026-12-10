@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La Aventura Constitucional</title>
   <meta name="description" content="RPG educativo para preparar oposiciones: conquista el Reino Constitucional.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,6 +36,20 @@
       </div>
       <div class="review-row"><button id="btn-review" type="button" class="ghost hidden"></button></div>
       <p class="hint">Toca una región desbloqueada para entrar. Supera todas las preguntas sin quedarte sin vidas.</p>
+    </section>
+
+    <section id="view-npc" class="view hidden">
+      <article class="card npc">
+        <div class="npc-avatar" id="npc-avatar" aria-hidden="true"></div>
+        <h2 class="npc-name" id="npc-name"></h2>
+        <p class="npc-region" id="npc-region"></p>
+        <blockquote class="npc-tip" id="npc-tip"></blockquote>
+        <p class="npc-mission" id="npc-mission"></p>
+        <div class="result-actions">
+          <button id="btn-npc-back" type="button" class="ghost">← Mapa</button>
+          <button id="btn-npc-start" type="button" class="primary">Empezar prueba</button>
+        </div>
+      </article>
     </section>
 
     <section id="view-quiz" class="view hidden">

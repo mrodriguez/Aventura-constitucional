@@ -134,3 +134,39 @@ table.stats { width: 100%; border-collapse: collapse; font-size: .9rem; }
 
 .review-row { display: flex; justify-content: center; margin: 12px 0 0; }
 #btn-review { border-color: var(--gold); }
+
+/* ---------- v0.3: estética pixel ---------- */
+:root { --pixel: "Press Start 2P", ui-monospace, "Courier New", monospace; --px: 4px; }
+.hud h1, .quiz-title, .npc-name, .result h2 { font-family: var(--pixel); line-height: 1.5; font-weight: 400; }
+.hud h1 { font-size: .8rem; }
+.quiz-title { font-size: .7rem; }
+.card, dialog, .map, .node, .option, .primary, .ghost, .hud-actions button, .feedback, .toast, .xp-bar, .progress {
+  border-radius: 2px;
+}
+.card, .map, dialog { box-shadow: 0 var(--px) 0 #0a0714, 0 0 0 2px #0a0714; }
+.node { image-rendering: pixelated; box-shadow: 0 4px 0 #0a0714; border-radius: 6px; }
+.node .check { border-radius: 2px; }
+.option, .primary, .ghost, .hud-actions button { box-shadow: 0 3px 0 #0a0714; }
+.option:active:not(:disabled), .primary:active, .ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 #0a0714; }
+.hero { animation: hop 0.8s steps(2, jump-none) infinite; filter: none; text-shadow: 0 3px 0 #0008; }
+@keyframes hop { 0% { margin-top: 0; } 100% { margin-top: -6px; } }
+#xp-fill { background: repeating-linear-gradient(90deg, var(--gold) 0 8px, #d99b2b 8px 10px); }
+.map {
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px),
+    radial-gradient(circle at 15% 85%, #2f5a3a55 0, transparent 30%),
+    radial-gradient(circle at 85% 20%, #5a3a2f55 0, transparent 30%),
+    linear-gradient(160deg, #1d2a2a, #1a1a2e);
+  background-size: 24px 24px, 24px 24px, auto, auto, auto;
+}
+
+.npc { text-align: center; }
+.npc-avatar { font-size: 4rem; line-height: 1; margin: 4px 0 8px; animation: hop 1.2s steps(2, jump-none) infinite; }
+.npc-name { color: var(--gold); font-size: .85rem; margin: 0 0 6px; }
+.npc-region { color: var(--muted); font-size: .85rem; margin: 0 0 14px; }
+.npc-tip {
+  margin: 0 auto 14px; max-width: 60ch; padding: 14px 16px; text-align: left; font-size: 1rem;
+  background: var(--panel-2); border: 2px solid var(--line); box-shadow: 0 3px 0 #0a0714;
+}
+.npc-mission { margin: 0 0 6px; color: var(--ok); font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .npc-avatar, .hero { animation: none; } }

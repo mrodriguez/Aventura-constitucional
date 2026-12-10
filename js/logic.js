@@ -2,6 +2,7 @@
 (function (root) {
   const XP_CORRECT = 10;
   const XP_REGION = 40;
+  const XP_PERFECT = 20;
   const LIVES = 3;
   const XP_PER_LEVEL = 100;
   const TITLES = ["Aspirante", "Opositor novato", "Opositor", "Letrado aprendiz", "Constitucionalista", "Maestro del Reino", "Constitucionalista Legendario"];
@@ -11,6 +12,7 @@
     { id: "streak10", name: "10 respuestas seguidas", desc: "Encadena 10 aciertos sin fallar." },
     { id: "master_t1", name: "Maestro del Título I", desc: "Completa la región Derechos y Libertades." },
     { id: "expert", name: "Experto Constitucional", desc: "Completa 5 regiones." },
+    { id: "perfect", name: "Sin un fallo", desc: "Completa una región sin cometer ningún error." },
     { id: "legend", name: "Constitucionalista Legendario", desc: "Completa las 10 regiones." }
   ];
 
@@ -37,7 +39,7 @@
   }
 
   function newState() {
-    return { version: 1, xp: 0, position: null, completed: {}, stats: {}, failed: {}, streak: 0, bestStreak: 0, achievements: {}, sound: true };
+    return { version: 1, xp: 0, position: null, completed: {}, stats: {}, failed: {}, perfect: {}, streak: 0, bestStreak: 0, achievements: {}, sound: true };
   }
 
   function migrate(raw) {
@@ -49,6 +51,7 @@
       position: typeof raw.position === "string" ? raw.position : null,
       completed: raw.completed && typeof raw.completed === "object" ? raw.completed : {},
       stats: raw.stats && typeof raw.stats === "object" ? raw.stats : {},
+      perfect: raw.perfect && typeof raw.perfect === "object" ? raw.perfect : {},
       failed: raw.failed && typeof raw.failed === "object" ? raw.failed : {},
       streak: Number.isFinite(raw.streak) ? raw.streak : 0,
       bestStreak: Number.isFinite(raw.bestStreak) ? raw.bestStreak : 0,
@@ -102,6 +105,14 @@
     return true;
   }
 
+  /** Misión secundaria: región completada sin errores. Bonus solo la primera vez. */
+  function perfectRegion(state, regionId) {
+    if (state.perfect[regionId]) return false;
+    state.perfect[regionId] = true;
+    state.xp += XP_PERFECT;
+    return true;
+  }
+
   /** Devuelve los logros recién desbloqueados y los marca en el estado. */
   function checkAchievements(state, regions) {
     const unlocked = [];
@@ -114,11 +125,12 @@
     grant("streak10", state.bestStreak >= 10);
     grant("master_t1", !!state.completed.derechos);
     grant("expert", done >= 5);
+    grant("perfect", Object.keys(state.perfect).length >= 1);
     grant("legend", done >= regions.length);
     return unlocked;
   }
 
-  const api = { XP_CORRECT, XP_REGION, LIVES, XP_PER_LEVEL, ACHIEVEMENTS, levelFromXp, xpIntoLevel, titleForLevel, shuffle, pickRun, newState, migrate, isUnlocked, failedQuestions, recordAnswer, completeRegion, checkAchievements };
+  const api = { XP_CORRECT, XP_REGION, XP_PERFECT, LIVES, XP_PER_LEVEL, ACHIEVEMENTS, levelFromXp, xpIntoLevel, titleForLevel, shuffle, pickRun, newState, migrate, isUnlocked, failedQuestions, recordAnswer, completeRegion, perfectRegion, checkAchievements };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;
 })(typeof window !== "undefined" ? window : globalThis);

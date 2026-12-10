@@ -6,10 +6,12 @@ Personaje en el mapa, guardado automático, sonidos, 80 preguntas, estadísticas
 ## v0.2.1 ✅
 194 preguntas y modo repaso de falladas.
 
-## v0.3 — Pixel art y mundo
-- [ ] Pixel art estilo RPG (sprites, tiles de bosque, castillo y ciudad)
-- [ ] Avatares NPC por región
-- [ ] Misiones secundarias
+## v0.3 ✅
+NPC por región con pista, misión secundaria de región perfecta y estética pixel.
+
+## v0.4 — Arte y mundo
+- [ ] Sprites pixel art propios (tiles de bosque, castillo y ciudad)
+- [ ] Más misiones secundarias (rachas, tiempo, repaso)
 - [ ] Más preguntas por región (hoy 14–20 por región; la de Reforma tiene 14)
 
 ## v1.0 — Constitución completa

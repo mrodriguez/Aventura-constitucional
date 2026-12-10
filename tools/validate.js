@@ -24,6 +24,9 @@ REGIONS.forEach(function (r) {
     seen.add(q.q);
   });
 });
+REGIONS.forEach(function (r) {
+  check(r.npc && r.npc.name && r.npc.icon && r.npc.tip && r.npc.tip.length > 40, "Falta el NPC completo en " + r.id);
+});
 check(new Set(REGIONS.map(function (r) { return r.id; })).size === REGIONS.length, "IDs de región duplicados");
 check(REGIONS.filter(function (r) { return r.boss; }).length === 1, "Debe haber exactamente un jefe final");
 Object.keys(QUESTIONS).forEach(function (k) { check(REGIONS.some(function (r) { return r.id === k; }), "Preguntas huérfanas: " + k); });
@@ -96,6 +99,14 @@ assert.ok(fq.some(function (q) { return q.r === "derechos"; }));
 L.recordAnswer(st, "preliminar", true, QUESTIONS.preliminar[0].q);
 assert.strictEqual(L.failedQuestions(st, QUESTIONS).length, 1, "Acertar la quita del repaso");
 assert.strictEqual(L.migrate({ xp: 5 }).failed && Object.keys(L.migrate({ xp: 5 }).failed).length, 0);
+
+// Región perfecta: bonus solo una vez y logro
+st = L.newState();
+assert.strictEqual(L.perfectRegion(st, "preliminar"), true);
+assert.strictEqual(L.perfectRegion(st, "preliminar"), false);
+assert.strictEqual(st.xp, L.XP_PERFECT);
+assert.ok(L.checkAchievements(st, REGIONS).includes("perfect"));
+assert.deepStrictEqual(L.migrate({}).perfect, {});
 
 if (errors) { console.error("\n" + errors + " error(es) en el banco de preguntas."); process.exit(1); }
 const total = Object.keys(QUESTIONS).reduce(function (n, k) { return n + QUESTIONS[k].length; }, 0);

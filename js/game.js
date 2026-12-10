@@ -62,7 +62,7 @@
   };
 
   // ---------- Vistas ----------
-  var views = { map: $("view-map"), quiz: $("view-quiz"), result: $("view-result") };
+  var views = { map: $("view-map"), npc: $("view-npc"), quiz: $("view-quiz"), result: $("view-result") };
   function show(name) {
     Object.keys(views).forEach(function (k) { views[k].classList.toggle("hidden", k !== name); });
     current.view = name;
@@ -163,10 +163,24 @@
     var moving = state.position !== region.id;
     placeHero(region.id, true);
     save();
-    current.timer = setTimeout(function () { current.timer = null; startRun(region.id); }, moving ? 750 : 150);
+    current.timer = setTimeout(function () { current.timer = null; showNpc(region.id); }, moving ? 750 : 150);
   }
 
   // ---------- Partida ----------
+  function showNpc(regionId) {
+    var r = regionById(regionId);
+    current.regionId = regionId;
+    $("npc-avatar").textContent = r.npc.icon;
+    $("npc-name").textContent = r.npc.name;
+    $("npc-region").textContent = r.icon + " " + r.name + " · " + r.desc;
+    $("npc-tip").textContent = "«" + r.npc.tip + "»";
+    var m = "Misión secundaria: completa la región sin un solo fallo (+" + L.XP_PERFECT + " XP)";
+    $("npc-mission").textContent = state.perfect[regionId] ? "✅ " + m.replace("Misión secundaria", "Misión cumplida") : "🎯 " + m + ".";
+    $("btn-npc-start").textContent = state.completed[regionId] ? "Repetir prueba" : "Empezar prueba";
+    show("npc");
+    $("btn-npc-start").focus({ preventScroll: true });
+  }
+
   function startReview() {
     var bank = L.failedQuestions(state, QUESTIONS);
     if (!bank.length) { toast("No tienes preguntas falladas pendientes."); return; }
@@ -187,6 +201,7 @@
     current.run = L.pickRun(QUESTIONS[regionId], region.run).map(function (q) { q.r = regionId; return q; });
     current.idx = 0;
     current.lives = L.LIVES;
+    current.mistakes = 0;
     $("quiz-title").textContent = region.icon + " " + region.name;
     show("quiz");
     renderQuestion();
@@ -233,7 +248,7 @@
       else if (k === i) buttons[k].classList.add("wrong");
     }
     L.recordAnswer(state, q.r || current.regionId, correct, q.q);
-    if (!correct) current.lives -= 1;
+    if (!correct) { current.lives -= 1; current.mistakes = (current.mistakes || 0) + 1; }
     renderLives();
 
     var fb = $("feedback");
@@ -278,7 +293,11 @@
     var region = regionById(current.regionId);
     var firstTime = false;
     $("progress-fill").style.width = "100%";
-    if (won) firstTime = L.completeRegion(state, region.id);
+    var perfectNow = false;
+    if (won) {
+      firstTime = L.completeRegion(state, region.id);
+      if (current.mistakes === 0) perfectNow = L.perfectRegion(state, region.id);
+    }
     var unlocked = L.checkAchievements(state, REGIONS);
     save();
     renderHud();
@@ -291,6 +310,7 @@
       var idx = regionIndex(region.id);
       if (firstTime && idx + 1 < REGIONS.length) txt += " Se desbloquea «" + REGIONS[idx + 1].name + "».";
       if (!firstTime) txt += " Ya la habías completado: sigues sumando XP por cada acierto.";
+      if (perfectNow) txt += " ¡Misión secundaria cumplida: región perfecta! +" + L.XP_PERFECT + " XP.";
     } else {
       txt = "Te has quedado sin vidas en «" + region.name + "». Repasa y vuelve a intentarlo: las preguntas cambian en cada intento.";
     }
@@ -362,6 +382,8 @@
     state = L.newState(); lastLevel = 1; save();
     $("dlg-stats").close(); renderHud(); toMap(); toast("Progreso borrado.");
   });
+  $("btn-npc-back").addEventListener("click", function () { Sound.click(); toMap(); });
+  $("btn-npc-start").addEventListener("click", function () { Sound.click(); startRun(current.regionId); });
   $("btn-back").addEventListener("click", function () { Sound.click(); toMap(); });
   $("btn-map").addEventListener("click", function () { Sound.click(); toMap(); });
   $("btn-retry").addEventListener("click", function () {
@@ -372,7 +394,9 @@
   $("btn-next").addEventListener("click", next);
 
   document.addEventListener("keydown", function (e) {
-    if (current.view !== "quiz" || $("dlg-stats").open) return;
+    if ($("dlg-stats").open) return;
+    if (current.view === "npc") return;
+    if (current.view !== "quiz") return;
     if (!current.answered && e.key >= "1" && e.key <= "4") {
       answer(Number(e.key) - 1);
     } else if (current.answered && (e.key === "Enter" || e.key === " ")) {

@@ -12,7 +12,7 @@ Web app sin dependencias (HTML + CSS + JavaScript). Funciona abriendo `index.htm
 - Las preguntas se eligen al azar del banco y las opciones se barajan en cada intento.
 - Atajos: teclas `1`–`4` para responder, `Enter` para continuar.
 
-## Estado: v0.2.1
+## Estado: v0.3
 
 | Función | Estado |
 |---|---|
@@ -23,6 +23,9 @@ Web app sin dependencias (HTML + CSS + JavaScript). Funciona abriendo `index.htm
 | Sonidos (WebAudio, con interruptor) | ✅ |
 | 194 preguntas en 10 regiones | ✅ |
 | Modo repaso de preguntas falladas | ✅ |
+| Un NPC por región con pista de estudio | ✅ |
+| Misión secundaria: región perfecta (+20 XP) | ✅ |
+| Estética pixel (fuente Press Start 2P) | ✅ |
 | Estadísticas por título y logros | ✅ |
 
 Consulta [ROADMAP.md](ROADMAP.md) para lo que viene.
