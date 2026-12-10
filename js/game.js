@@ -314,8 +314,15 @@
   $("btn-sound").addEventListener("click", function () {
     state.sound = !state.sound; save(); renderHud(); if (state.sound) Sound.click();
   });
+  var resetTimer = null;
   $("btn-reset").addEventListener("click", function () {
-    if (!window.confirm("¿Borrar todo el progreso? Esta acción no se puede deshacer.")) return;
+    var b = $("btn-reset");
+    if (!resetTimer) {   // primer toque: pedir confirmación en la propia página (confirm() no funciona en todos los entornos)
+      b.textContent = "¿Seguro? Pulsa otra vez";
+      resetTimer = setTimeout(function () { resetTimer = null; b.textContent = "Borrar progreso"; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetTimer = null; b.textContent = "Borrar progreso";
     state = L.newState(); lastLevel = 1; save();
     $("dlg-stats").close(); renderHud(); toMap(); toast("Progreso borrado.");
   });
