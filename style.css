@@ -161,7 +161,7 @@ table.stats { width: 100%; border-collapse: collapse; font-size: .9rem; }
 }
 
 .npc { text-align: center; }
-.npc-avatar { font-size: 4rem; line-height: 1; margin: 4px 0 8px; animation: hop 1.2s steps(2, jump-none) infinite; }
+.npc-avatar { font-size: 4rem; line-height: 1; margin: 4px 0 8px; min-height: 128px; display: grid; place-items: center; animation: hop-y 1.2s steps(2, jump-none) infinite; }
 .npc-name { color: var(--gold); font-size: .85rem; margin: 0 0 6px; }
 .npc-region { color: var(--muted); font-size: .85rem; margin: 0 0 14px; }
 .npc-tip {
@@ -179,3 +179,7 @@ table.stats { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .hero .sprite-hero { width: clamp(30px, 6.5vw, 46px); height: auto; filter: drop-shadow(0 3px 0 #0008); }
 .npc-avatar .sprite-npc { width: 128px; height: 128px; margin: 0 auto; }
 @media (max-width: 640px) { .npc-avatar .sprite-npc { width: 104px; height: 104px; } }
+
+/* El salto usa transform: no cambia el espacio que ocupa y no empuja el contenido de abajo. */
+@keyframes hop-y { 0% { transform: translateY(0); } 100% { transform: translateY(-6px); } }
+@media (max-width: 640px) { .npc-avatar { min-height: 104px; } }
