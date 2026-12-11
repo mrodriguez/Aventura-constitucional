@@ -71,7 +71,7 @@
     current.view = name;
   }
 
-  var current = { view: "map", regionId: null, review: false, run: [], idx: 0, lives: L.LIVES, answered: false, timer: null };
+  var current = { view: "map", regionId: null, review: false, times: [], tick: null, qStart: 0, run: [], idx: 0, lives: L.LIVES, answered: false, timer: null };
 
   var toastTimer = null;
   function toast(msg) {
@@ -183,7 +183,7 @@
     var n = L.failedQuestions(state, QUESTIONS).length;
     var b = $("btn-review");
     b.classList.toggle("hidden", n === 0);
-    b.textContent = "🔁 Repaso de falladas (" + n + ")";
+    b.textContent = "🔁 Repaso de falladas (" + n + ")" + (state.reviewDay === today() ? "" : " · +" + L.XP_REVIEW + " XP hoy");
   }
 
   function onNodeClick(region, unlocked) {
@@ -211,8 +211,14 @@
     $("npc-name").textContent = r.npc.name;
     $("npc-region").textContent = r.icon + " " + r.name + " · " + r.desc;
     $("npc-tip").textContent = "«" + r.npc.tip + "»";
-    var m = "Misión secundaria: completa la región sin un solo fallo (+" + L.XP_PERFECT + " XP)";
-    $("npc-mission").textContent = state.perfect[regionId] ? "✅ " + m.replace("Misión secundaria", "Misión cumplida") : "🎯 " + m + ".";
+    var box = $("npc-mission");
+    box.textContent = "";
+    [
+      [state.perfect[regionId], "🎯", "Perfecta: completa la región sin ningún fallo", L.XP_PERFECT],
+      [state.fast[regionId], "⚡", "Veloz: completa la región con menos de " + (L.FAST_AVG_MS / 1000) + " s de media por pregunta", L.XP_FAST]
+    ].forEach(function (m) {
+      box.appendChild(el("div", "mission" + (m[0] ? " done" : ""), (m[0] ? "✅ " : m[1] + " ") + m[2] + " (+" + m[3] + " XP" + (m[0] ? ", cumplida" : "") + ")"));
+    });
     $("btn-npc-start").textContent = state.completed[regionId] ? "Repetir prueba" : "Empezar prueba";
     show("npc");
     $("btn-npc-start").focus({ preventScroll: true });
@@ -224,6 +230,7 @@
     current.review = true;
     current.regionId = null;
     current.run = L.pickRun(bank, Math.min(5, bank.length));
+    current.times = [];
     current.idx = 0;
     current.lives = L.LIVES;
     $("quiz-title").textContent = "🔁 Repaso de falladas";
@@ -239,6 +246,7 @@
     current.idx = 0;
     current.lives = L.LIVES;
     current.mistakes = 0;
+    current.times = [];
     $("quiz-title").textContent = region.icon + " " + region.name;
     show("quiz");
     renderQuestion();
@@ -251,9 +259,32 @@
     $("lives").setAttribute("aria-label", current.lives + " vidas");
   }
 
+  function today() {
+    var d = new Date();
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+  }
+  function renderMeta() {
+    $("streak").textContent = state.streak >= 2 ? "🔥 " + state.streak + " seguidas" : "";
+  }
+  function showTimer(ms) {
+    var t = $("q-timer");
+    t.textContent = "⏱ " + Math.floor(ms / 1000) + " s";
+    t.classList.toggle("slow", ms > L.FAST_AVG_MS);
+  }
+  function stopTick() { if (current.tick) { clearInterval(current.tick); current.tick = null; } }
+  function startTick() {
+    stopTick();
+    current.qStart = Date.now();
+    showTimer(0);
+    current.tick = setInterval(function () { showTimer(Date.now() - current.qStart); }, 250);
+  }
+
   function renderQuestion() {
     var q = current.run[current.idx];
     current.answered = false;
+    renderMeta();
+    startTick();
     renderLives();
     $("progress-fill").style.width = current.idx / current.run.length * 100 + "%";
     $("progress-text").textContent = "Pregunta " + (current.idx + 1) + " de " + current.run.length;
@@ -276,6 +307,10 @@
   function answer(i) {
     if (current.answered) return;
     current.answered = true;
+    stopTick();
+    var elapsed = Math.min(Date.now() - current.qStart, 60000);
+    current.times.push(elapsed);
+    showTimer(elapsed);
     var q = current.run[current.idx];
     var correct = i === q.a;
     var buttons = $("options").children;
@@ -285,6 +320,7 @@
       else if (k === i) buttons[k].classList.add("wrong");
     }
     L.recordAnswer(state, q.r || current.regionId, correct, q.q);
+    renderMeta();
     if (!correct) { current.lives -= 1; current.mistakes = (current.mistakes || 0) + 1; }
     renderLives();
 
@@ -313,14 +349,22 @@
   }
 
   function finishReview(won) {
+    var bonus = won && L.reviewBonus(state, today());
+    var unlockedR = L.checkAchievements(state, REGIONS);
     var left = L.failedQuestions(state, QUESTIONS).length;
     $("progress-fill").style.width = "100%";
     save(); renderHud();
     $("result-icon").textContent = won ? "📚" : "💀";
     $("result-title").textContent = won ? "Repaso completado" : "Derrota en el repaso";
     $("result-text").textContent = (won ? "Has repasado la tanda. " : "Te has quedado sin vidas. ") +
-      (left ? "Te quedan " + left + " preguntas falladas por repasar." : "No te queda ninguna pregunta fallada: ¡al día!");
-    $("result-achievements").textContent = "";
+      (left ? "Te quedan " + left + " preguntas falladas por repasar." : "No te queda ninguna pregunta fallada: ¡al día!") +
+      (bonus ? " 🔁 Misión «Repaso al día» cumplida: +" + L.XP_REVIEW + " XP." : "");
+    var achR = $("result-achievements");
+    achR.textContent = "";
+    unlockedR.forEach(function (id) {
+      var a = L.ACHIEVEMENTS.filter(function (x) { return x.id === id; })[0];
+      achR.appendChild(el("div", null, "🏅 Logro: " + a.name));
+    });
     if (won) Sound.win(); else Sound.lose();
     show("result");
   }
@@ -330,10 +374,12 @@
     var region = regionById(current.regionId);
     var firstTime = false;
     $("progress-fill").style.width = "100%";
-    var perfectNow = false;
+    var perfectNow = false, fastNow = false;
     if (won) {
       firstTime = L.completeRegion(state, region.id);
       if (current.mistakes === 0) perfectNow = L.perfectRegion(state, region.id);
+      var avg = current.times.length ? current.times.reduce(function (a, b) { return a + b; }, 0) / current.times.length : Infinity;
+      fastNow = L.fastRegion(state, region.id, avg);
     }
     var unlocked = L.checkAchievements(state, REGIONS);
     save();
@@ -347,7 +393,8 @@
       var idx = regionIndex(region.id);
       if (firstTime && idx + 1 < REGIONS.length) txt += " Se desbloquea «" + REGIONS[idx + 1].name + "».";
       if (!firstTime) txt += " Ya la habías completado: sigues sumando XP por cada acierto.";
-      if (perfectNow) txt += " ¡Misión secundaria cumplida: región perfecta! +" + L.XP_PERFECT + " XP.";
+      if (perfectNow) txt += " 🎯 Misión «Perfecta» cumplida: +" + L.XP_PERFECT + " XP.";
+      if (fastNow) txt += " ⚡ Misión «Veloz» cumplida: +" + L.XP_FAST + " XP.";
     } else {
       txt = "Te has quedado sin vidas en «" + region.name + "». Repasa y vuelve a intentarlo: las preguntas cambian en cada intento.";
     }
@@ -365,6 +412,7 @@
   }
 
   function toMap() {
+    stopTick();
     if (current.timer) { clearTimeout(current.timer); current.timer = null; }
     renderMap();
     show("map");
@@ -380,7 +428,7 @@
       totalA += s.answered; totalC += s.correct;
       var pct = s.answered ? Math.round(s.correct / s.answered * 100) : 0;
       var tr = el("tr");
-      tr.appendChild(el("td", null, r.icon + " " + r.name + (state.completed[r.id] ? " ✓" : "")));
+      tr.appendChild(el("td", null, r.icon + " " + r.name + (state.completed[r.id] ? " ✓" : "") + (state.perfect[r.id] ? " 🎯" : "") + (state.fast[r.id] ? " ⚡" : "")));
       tr.appendChild(el("td", null, String(s.answered)));
       tr.appendChild(el("td", null, String(s.correct)));
       tr.appendChild(el("td", null, s.answered ? pct + "%" : "–"));
@@ -391,7 +439,7 @@
       body.appendChild(tr);
     });
     var pctAll = totalA ? Math.round(totalC / totalA * 100) : 0;
-    $("stats-summary").textContent = "Total: " + totalC + "/" + totalA + " aciertos (" + pctAll + "%) · Mejor racha: " + state.bestStreak + " · Racha actual: " + state.streak;
+    $("stats-summary").textContent = "Total: " + totalC + "/" + totalA + " aciertos (" + pctAll + "%) · Mejor racha: " + state.bestStreak + " · Racha actual: " + state.streak + " · Misiones: " + (Object.keys(state.perfect).length + Object.keys(state.fast).length) + "/" + REGIONS.length * 2;
 
     var list = $("ach-list");
     list.textContent = "";

@@ -3,6 +3,9 @@
   const XP_CORRECT = 10;
   const XP_REGION = 40;
   const XP_PERFECT = 20;
+  const XP_FAST = 15;
+  const FAST_AVG_MS = 12000;   // media máxima por pregunta para la misión «Veloz»
+  const XP_REVIEW = 10;
   const LIVES = 3;
   const XP_PER_LEVEL = 100;
   const TITLES = ["Aspirante", "Opositor novato", "Opositor", "Letrado aprendiz", "Constitucionalista", "Maestro del Reino", "Constitucionalista Legendario"];
@@ -13,6 +16,9 @@
     { id: "master_t1", name: "Maestro del Título I", desc: "Completa la región Derechos y Libertades." },
     { id: "expert", name: "Experto Constitucional", desc: "Completa 5 regiones." },
     { id: "perfect", name: "Sin un fallo", desc: "Completa una región sin cometer ningún error." },
+    { id: "fast", name: "Rayo constitucional", desc: "Completa una región con la misión Veloz." },
+    { id: "review", name: "Repasador", desc: "Completa un repaso de falladas." },
+    { id: "streak25", name: "Racha imparable", desc: "Encadena 25 aciertos sin fallar." },
     { id: "legend", name: "Constitucionalista Legendario", desc: "Completa las 10 regiones." }
   ];
 
@@ -39,7 +45,7 @@
   }
 
   function newState() {
-    return { version: 1, xp: 0, position: null, completed: {}, stats: {}, failed: {}, perfect: {}, streak: 0, bestStreak: 0, achievements: {}, sound: true };
+    return { version: 1, xp: 0, position: null, completed: {}, stats: {}, failed: {}, perfect: {}, fast: {}, reviewDay: null, streak: 0, bestStreak: 0, achievements: {}, sound: true };
   }
 
   function migrate(raw) {
@@ -51,6 +57,8 @@
       position: typeof raw.position === "string" ? raw.position : null,
       completed: raw.completed && typeof raw.completed === "object" ? raw.completed : {},
       stats: raw.stats && typeof raw.stats === "object" ? raw.stats : {},
+      fast: raw.fast && typeof raw.fast === "object" ? raw.fast : {},
+      reviewDay: typeof raw.reviewDay === "string" ? raw.reviewDay : null,
       perfect: raw.perfect && typeof raw.perfect === "object" ? raw.perfect : {},
       failed: raw.failed && typeof raw.failed === "object" ? raw.failed : {},
       streak: Number.isFinite(raw.streak) ? raw.streak : 0,
@@ -113,6 +121,22 @@
     return true;
   }
 
+  /** Misión «Veloz»: región ganada con una media de tiempo por pregunta dentro del límite. Una vez por región. */
+  function fastRegion(state, regionId, avgMs) {
+    if (state.fast[regionId] || !(avgMs <= FAST_AVG_MS)) return false;
+    state.fast[regionId] = true;
+    state.xp += XP_FAST;
+    return true;
+  }
+
+  /** Misión «Repaso al día»: bonus una vez por día (dayStr = "AAAA-MM-DD" en hora local). */
+  function reviewBonus(state, dayStr) {
+    if (state.reviewDay === dayStr) return false;
+    state.reviewDay = dayStr;
+    state.xp += XP_REVIEW;
+    return true;
+  }
+
   /** Devuelve los logros recién desbloqueados y los marca en el estado. */
   function checkAchievements(state, regions) {
     const unlocked = [];
@@ -125,12 +149,15 @@
     grant("streak10", state.bestStreak >= 10);
     grant("master_t1", !!state.completed.derechos);
     grant("expert", done >= 5);
+    grant("fast", Object.keys(state.fast).length >= 1);
+    grant("review", state.reviewDay !== null);
+    grant("streak25", state.bestStreak >= 25);
     grant("perfect", Object.keys(state.perfect).length >= 1);
     grant("legend", done >= regions.length);
     return unlocked;
   }
 
-  const api = { XP_CORRECT, XP_REGION, XP_PERFECT, LIVES, XP_PER_LEVEL, ACHIEVEMENTS, levelFromXp, xpIntoLevel, titleForLevel, shuffle, pickRun, newState, migrate, isUnlocked, failedQuestions, recordAnswer, completeRegion, perfectRegion, checkAchievements };
+  const api = { XP_CORRECT, XP_REGION, XP_PERFECT, XP_FAST, FAST_AVG_MS, XP_REVIEW, LIVES, XP_PER_LEVEL, ACHIEVEMENTS, levelFromXp, xpIntoLevel, titleForLevel, shuffle, pickRun, newState, migrate, isUnlocked, failedQuestions, recordAnswer, completeRegion, perfectRegion, fastRegion, reviewBonus, checkAchievements };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;
 })(typeof window !== "undefined" ? window : globalThis);

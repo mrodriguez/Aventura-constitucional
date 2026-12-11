@@ -12,7 +12,7 @@ Web app sin dependencias (HTML + CSS + JavaScript). Funciona abriendo `index.htm
 - Las preguntas se eligen al azar del banco y las opciones se barajan en cada intento.
 - Atajos: teclas `1`–`4` para responder, `Enter` para continuar.
 
-## Estado: v0.5
+## Estado: v0.6
 
 | Función | Estado |
 |---|---|
@@ -24,7 +24,10 @@ Web app sin dependencias (HTML + CSS + JavaScript). Funciona abriendo `index.htm
 | 200 preguntas en 10 regiones | ✅ |
 | Modo repaso de preguntas falladas | ✅ |
 | Un NPC por región con pista de estudio | ✅ |
-| Misión secundaria: región perfecta (+20 XP) | ✅ |
+| Misión «Perfecta»: región sin fallos (+20 XP, una vez por región) | ✅ |
+| Misión «Veloz»: región con menos de 12 s de media por pregunta (+15 XP) | ✅ |
+| Misión «Repaso al día»: un repaso completado cada día (+10 XP) | ✅ |
+| Temporizador por pregunta, contador de racha y 8 logros | ✅ |
 | Estética pixel (fuente Press Start 2P) | ✅ |
 | Sprites pixel art propios: héroe, 10 NPC y 10 edificios | ✅ |
 | Animación de caminar del personaje | ✅ |

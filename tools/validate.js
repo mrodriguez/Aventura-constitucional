@@ -126,6 +126,31 @@ assert.strictEqual(st.xp, L.XP_PERFECT);
 assert.ok(L.checkAchievements(st, REGIONS).includes("perfect"));
 assert.deepStrictEqual(L.migrate({}).perfect, {});
 
+// Misión «Veloz»: límite de media, una vez por región
+st = L.newState();
+assert.strictEqual(L.fastRegion(st, "preliminar", L.FAST_AVG_MS + 1), false, "Por encima del límite no cuenta");
+assert.strictEqual(L.fastRegion(st, "preliminar", Infinity), false);
+assert.strictEqual(L.fastRegion(st, "preliminar", L.FAST_AVG_MS), true, "El límite exacto sí cuenta");
+assert.strictEqual(L.fastRegion(st, "preliminar", 1000), false, "Solo una vez por región");
+assert.strictEqual(st.xp, L.XP_FAST);
+assert.ok(L.checkAchievements(st, REGIONS).includes("fast"));
+
+// Misión «Repaso al día»: una vez por día
+st = L.newState();
+assert.strictEqual(L.reviewBonus(st, "2026-12-10"), true);
+assert.strictEqual(L.reviewBonus(st, "2026-12-10"), false, "No se repite el mismo día");
+assert.strictEqual(L.reviewBonus(st, "2026-12-11"), true, "Al día siguiente vuelve a dar bonus");
+assert.strictEqual(st.xp, 2 * L.XP_REVIEW);
+assert.ok(L.checkAchievements(st, REGIONS).includes("review"));
+
+// Racha larga
+st = L.newState();
+for (let i = 0; i < 25; i++) L.recordAnswer(st, "cortes", true);
+assert.ok(L.checkAchievements(st, REGIONS).includes("streak25"));
+assert.deepStrictEqual(L.migrate({}).fast, {});
+assert.strictEqual(L.migrate({}).reviewDay, null);
+assert.strictEqual(L.migrate({ reviewDay: 5 }).reviewDay, null);
+
 if (errors) { console.error("\n" + errors + " error(es) en el banco de preguntas."); process.exit(1); }
 const total = Object.keys(QUESTIONS).reduce(function (n, k) { return n + QUESTIONS[k].length; }, 0);
 console.log("✓ OK: " + total + " preguntas en " + REGIONS.length + " regiones; lógica verificada.");

@@ -187,3 +187,12 @@ table.stats { width: 100%; border-collapse: collapse; font-size: .9rem; }
 /* ---------- v0.5: caminar ---------- */
 .hero.walking { animation: hop .26s steps(2, jump-none) infinite; }
 @media (prefers-reduced-motion: reduce) { .hero.walking { animation: none; } }
+
+/* ---------- v0.6: misiones, temporizador y racha ---------- */
+.quiz-meta { display: flex; justify-content: space-between; gap: 12px; min-height: 1.4em; margin: -6px 0 10px; font-size: .85rem; }
+#q-timer { color: var(--muted); font-variant-numeric: tabular-nums; }
+#q-timer.slow { color: var(--bad); }
+#streak { color: var(--gold); }
+.npc-mission { display: grid; gap: 6px; margin: 0 auto 8px; max-width: 60ch; text-align: left; color: var(--ink); }
+.npc-mission .mission { padding: 8px 12px; background: #0e0b17; border-left: 4px solid var(--gold); font-size: .9rem; }
+.npc-mission .mission.done { border-left-color: var(--ok); color: var(--ok); }
