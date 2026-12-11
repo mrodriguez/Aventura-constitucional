@@ -69,26 +69,8 @@
   function show(name) {
     Object.keys(views).forEach(function (k) { views[k].classList.toggle("hidden", k !== name); });
     current.view = name;
-    if (name === "map") ensureTerrain();
   }
 
-  // ---------- Terreno del mapa ----------
-  var terrainKey = "";
-  var TILE_PX = 8;   // tamaño aproximado de cada "píxel" del terreno en pantalla
-  function ensureTerrain() {
-    var map = $("map"), canvas = $("terrain");
-    if (!window.Terrain || !map || !canvas || !map.clientWidth) return;
-    var cols = Math.max(20, Math.round(map.clientWidth / TILE_PX));
-    var rows = Math.max(20, Math.round(map.clientHeight / TILE_PX));
-    var key = cols + "x" + rows;
-    if (key === terrainKey) return;
-    if (window.Terrain.paint(canvas, window.Terrain.generate(cols, rows, REGIONS, 7))) terrainKey = key;
-  }
-  var resizeTimer = null;
-  window.addEventListener("resize", function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (current.view === "map") ensureTerrain(); }, 150);
-  });
   var current = { view: "map", regionId: null, review: false, run: [], idx: 0, lives: L.LIVES, answered: false, timer: null };
 
   var toastTimer = null;

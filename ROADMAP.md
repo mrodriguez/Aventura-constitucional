@@ -13,7 +13,7 @@ NPC por región con pista, misión secundaria de región perfecta y estética pi
 Sprites pixel art propios (héroe, 10 NPC, 10 edificios).
 
 ## v0.5 ✅
-Terreno pixelado del mapa y animación de caminar.
+Animación de caminar. (Se probó un terreno pixelado para el mapa y se descartó: el mapa oscuro de antes gustaba más; queda en el historial de git, commit 6bcafcf.)
 
 ## v0.6 — Misiones y mundo
 - [ ] Más misiones secundarias (rachas, tiempo, repaso)

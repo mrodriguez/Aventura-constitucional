@@ -3,7 +3,6 @@ const assert = require("assert");
 const { REGIONS, QUESTIONS } = require("../js/questions.js");
 const L = require("../js/logic.js");
 const S = require("../js/sprites.js");
-const T = require("../js/terrain.js");
 
 let errors = 0;
 function check(cond, msg) { if (!cond) { errors++; console.error("✗ " + msg); } }
@@ -49,25 +48,6 @@ REGIONS.forEach(function (r) {
   check(S.pixels("land-" + r.id), "Falta el edificio de " + r.id);
 });
 check(S.pixels("hero"), "Falta el sprite del héroe");
-
-// --- Terreno ---
-[[111, 69], [45, 56], [60, 40], [150, 94]].forEach(function (dim) {
-  const cols = dim[0], rows = dim[1];
-  const d = T.generate(cols, rows, REGIONS, 7);
-  const tag = "Terreno " + cols + "x" + rows + ": ";
-  check(d.grid.length === rows && d.grid.every(function (r) { return r.length === cols; }), tag + "tamaño incorrecto");
-  check(d.grid.every(function (r) { return r.split("").every(function (c) { return T.COLORS[c]; }); }), tag + "celda desconocida");
-  const again = T.generate(cols, rows, REGIONS, 7);
-  check(JSON.stringify(again.grid) === JSON.stringify(d.grid), tag + "no es determinista");
-  const res = T.reserved(cols, rows, REGIONS);
-  let blocked = 0;
-  d.grid.forEach(function (r, y) { r.split("").forEach(function (c, x) { if (res[y][x] && "wWstTkrfF".indexOf(c) >= 0) blocked++; }); });
-  check(blocked === 0, tag + blocked + " celdas con obstáculos junto a una región");
-  d.centers.forEach(function (c, i) { check(d.grid[c[1]][c[0]] === "p", tag + "falta camino bajo la región " + REGIONS[i].id); });
-  const all = d.grid.join("");
-  check((all.match(/[wW]/g) || []).length > cols * rows * 0.02, tag + "casi sin agua");
-  check((all.match(/k/g) || []).length >= 10, tag + "casi sin árboles");
-});
 
 // --- Lógica ---
 function seeded(seed) { let s = seed; return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }

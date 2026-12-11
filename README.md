@@ -27,7 +27,6 @@ Web app sin dependencias (HTML + CSS + JavaScript). Funciona abriendo `index.htm
 | Misión secundaria: región perfecta (+20 XP) | ✅ |
 | Estética pixel (fuente Press Start 2P) | ✅ |
 | Sprites pixel art propios: héroe, 10 NPC y 10 edificios | ✅ |
-| Terreno pixelado del mapa (lagos, bosques, caminos) | ✅ |
 | Animación de caminar del personaje | ✅ |
 | Estadísticas por título y logros | ✅ |
 
@@ -40,7 +39,6 @@ index.html        Interfaz
 style.css         Estilos
 js/questions.js   Regiones y banco de preguntas (aquí se añaden preguntas)
 js/sprites.js     Sprites 16x16 dibujados en código (personajes y edificios)
-js/terrain.js     Terreno del mapa (generación determinista)
 js/logic.js       Reglas del juego (XP, niveles, logros) sin DOM, testeable
 js/game.js        Interfaz: mapa, partida, estadísticas, guardado, sonido
 tools/validate.js Valida el banco de preguntas y prueba la lógica
