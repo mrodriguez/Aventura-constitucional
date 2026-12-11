@@ -30,6 +30,7 @@
     <section id="view-map" class="view">
       <p class="story">Eres un aspirante a funcionario. El conocimiento del Reino Constitucional se ha perdido: recupéralo región a región.</p>
       <div class="map" id="map" role="group" aria-label="Mapa del Reino Constitucional">
+        <canvas id="terrain" class="terrain" aria-hidden="true"></canvas>
         <svg class="paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g id="paths"></g></svg>
         <div id="nodes"></div>
         <div id="hero" class="hero" aria-hidden="true">🧙</div>
@@ -103,6 +104,7 @@
 
   <script src="js/questions.js"></script>
   <script src="js/sprites.js"></script>
+  <script src="js/terrain.js"></script>
   <script src="js/logic.js"></script>
   <script src="js/game.js"></script>
 </body>

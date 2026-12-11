@@ -63,8 +63,12 @@
     tribunal:    { hat: "helmet", H: "g", hair: "g", robe: ["p", "P"], belt: "y", skin: "s" }
   };
 
-  function characterGrid(def) {
+  // Pies para la animación de caminar (la fila 15 cambia; el resto del cuerpo se queda igual).
+  var FEET = { 1: "...ooo....ooo...", 2: ".....ooo.ooo...." };
+
+  function characterGrid(def, frame) {
     var rows = BASE.slice();
+    if (frame && FEET[frame]) rows[15] = FEET[frame];
     var hat = HATS[def.hat] || {};
     Object.keys(hat).forEach(function (i) { rows[Number(i)] = hat[i]; });
     return rows;
@@ -135,12 +139,14 @@
 
   // ---------- API de datos ----------
   function names() {
-    var list = ["hero"];
+    var list = ["hero", "hero-walk1", "hero-walk2"];
     Object.keys(LANDMARKS).forEach(function (k) { list.push("npc-" + k); list.push("land-" + k); });
     return list;
   }
   function parse(name) {
     if (name === "hero") return { type: "char", key: "hero" };
+    var w = /^hero-walk([12])$/.exec(name);
+    if (w) return { type: "char", key: "hero", frame: Number(w[1]) };
     var m = /^(npc|land)-(.+)$/.exec(name);
     if (!m) return null;
     return m[1] === "npc" ? (CHARACTERS[m[2]] ? { type: "char", key: m[2] } : null) : (LANDMARKS[m[2]] ? { type: "land", key: m[2] } : null);
@@ -148,7 +154,7 @@
   function pixels(name) {
     var p = parse(name);
     if (!p) return null;
-    return p.type === "char" ? characterGrid(CHARACTERS[p.key]) : landmarkGrid(LANDMARKS[p.key]);
+    return p.type === "char" ? characterGrid(CHARACTERS[p.key], p.frame) : landmarkGrid(LANDMARKS[p.key]);
   }
   function palette(name) {
     var p = parse(name);

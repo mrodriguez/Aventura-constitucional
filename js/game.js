@@ -69,7 +69,26 @@
   function show(name) {
     Object.keys(views).forEach(function (k) { views[k].classList.toggle("hidden", k !== name); });
     current.view = name;
+    if (name === "map") ensureTerrain();
   }
+
+  // ---------- Terreno del mapa ----------
+  var terrainKey = "";
+  var TILE_PX = 8;   // tamaño aproximado de cada "píxel" del terreno en pantalla
+  function ensureTerrain() {
+    var map = $("map"), canvas = $("terrain");
+    if (!window.Terrain || !map || !canvas || !map.clientWidth) return;
+    var cols = Math.max(20, Math.round(map.clientWidth / TILE_PX));
+    var rows = Math.max(20, Math.round(map.clientHeight / TILE_PX));
+    var key = cols + "x" + rows;
+    if (key === terrainKey) return;
+    if (window.Terrain.paint(canvas, window.Terrain.generate(cols, rows, REGIONS, 7))) terrainKey = key;
+  }
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (current.view === "map") ensureTerrain(); }, 150);
+  });
   var current = { view: "map", regionId: null, review: false, run: [], idx: 0, lives: L.LIVES, answered: false, timer: null };
 
   var toastTimer = null;
@@ -104,9 +123,33 @@
     }
     return REGIONS[REGIONS.length - 1].id;
   }
+  var walkTimer = null, walkStop = null;
+  function setHeroFrame(name) {
+    var img = $("hero").querySelector("img");
+    var url = window.Sprites && window.Sprites.dataUrl(name);
+    if (img && url) img.src = url;
+  }
+  function stopWalking() {
+    clearInterval(walkTimer); clearTimeout(walkStop); walkTimer = walkStop = null;
+    $("hero").classList.remove("walking");
+    setHeroFrame("hero");
+  }
+  /** Pone al personaje mirando hacia donde va y alterna los pies mientras dura el trayecto. */
+  function startWalking(fromRegion, toRegion) {
+    var img = $("hero").querySelector("img");
+    if (!img || !fromRegion || fromRegion.id === toRegion.id) return;
+    stopWalking();
+    if (toRegion.pos[0] !== fromRegion.pos[0]) img.style.transform = toRegion.pos[0] < fromRegion.pos[0] ? "scaleX(-1)" : "";
+    var f = 0;
+    $("hero").classList.add("walking");
+    walkTimer = setInterval(function () { f = f ? 0 : 1; setHeroFrame(f ? "hero-walk1" : "hero-walk2"); }, 130);
+    walkStop = setTimeout(stopWalking, 720);
+  }
+
   function placeHero(regionId, animate) {
     var r = regionById(regionId) || REGIONS[0];
     var hero = $("hero");
+    if (animate) startWalking(regionById(state.position), r);
     if (!animate) hero.style.transition = "none";
     hero.style.left = r.pos[0] + "%";
     hero.style.top = r.pos[1] + "%";

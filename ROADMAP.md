@@ -12,9 +12,10 @@ NPC por región con pista, misión secundaria de región perfecta y estética pi
 ## v0.4 ✅
 Sprites pixel art propios (héroe, 10 NPC, 10 edificios).
 
-## v0.5 — Mundo y misiones
-- [ ] Tiles de terreno (bosque, caminos, agua) para el fondo del mapa
-- [ ] Animación de caminar del personaje
+## v0.5 ✅
+Terreno pixelado del mapa y animación de caminar.
+
+## v0.6 — Misiones y mundo
 - [ ] Más misiones secundarias (rachas, tiempo, repaso)
 - [x] 20 preguntas por región (200 en total); ampliar a más es opcional
 
