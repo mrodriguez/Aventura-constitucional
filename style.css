@@ -148,7 +148,7 @@ table.stats { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .node .check { border-radius: 2px; }
 .option, .primary, .ghost, .hud-actions button { box-shadow: 0 3px 0 #0a0714; }
 .option:active:not(:disabled), .primary:active, .ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 #0a0714; }
-.hero { animation: hop 0.8s steps(2, jump-none) infinite; filter: none; text-shadow: 0 3px 0 #0008; }
+.hero { animation: hop 1.6s steps(2, jump-none) infinite; filter: none; text-shadow: 0 3px 0 #0008; }
 @keyframes hop { 0% { margin-top: 0; } 100% { margin-top: -6px; } }
 #xp-fill { background: repeating-linear-gradient(90deg, var(--gold) 0 8px, #d99b2b 8px 10px); }
 .map {
@@ -161,7 +161,7 @@ table.stats { width: 100%; border-collapse: collapse; font-size: .9rem; }
 }
 
 .npc { text-align: center; }
-.npc-avatar { font-size: 4rem; line-height: 1; margin: 4px 0 8px; min-height: 128px; display: grid; place-items: center; animation: hop-y 1.2s steps(2, jump-none) infinite; }
+.npc-avatar { font-size: 4rem; line-height: 1; margin: 4px 0 8px; min-height: 128px; display: grid; place-items: center; }
 .npc-name { color: var(--gold); font-size: .85rem; margin: 0 0 6px; }
 .npc-region { color: var(--muted); font-size: .85rem; margin: 0 0 14px; }
 .npc-tip {
