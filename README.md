@@ -21,7 +21,7 @@ Web app sin dependencias (HTML + CSS + JavaScript). Funciona abriendo `index.htm
 | XP, niveles y vidas | ✅ |
 | Guardado automático (LocalStorage) | ✅ |
 | Sonidos (WebAudio, con interruptor) | ✅ |
-| 200 preguntas en 10 regiones | ✅ |
+| 330 preguntas en 10 regiones | ✅ |
 | Modo repaso de preguntas falladas | ✅ |
 | Un NPC por región con pista de estudio | ✅ |
 | Misión «Perfecta»: región sin fallos (+20 XP, una vez por región) | ✅ |
@@ -63,7 +63,7 @@ node tools/validate.js
 
 Comprueba 4 opciones distintas, índice válido, referencia al artículo, duplicados y que cada región tenga suficientes preguntas.
 
-> Verificación: las 200 preguntas se contrastaron el 10/12/2026 con el texto de la CE publicado por el Ministerio de la Presidencia (edición 2025, con la reforma del art. 49). No se detectó ningún error en cifras, plazos, mayorías ni órganos. Si la Constitución se reforma, hay que revisarlas.
+> Verificación: las 200 primeras preguntas se contrastaron el 10/12/2026 con el texto de la CE del Ministerio de la Presidencia (edición 2025, con la reforma del art. 49). Las 130 añadidas el 12/12/2026 se redactaron del texto de la CE, las respondió a ciegas un revisor independiente sin ver la clave (130 de 130 coincidencias) y se contrastaron con el texto de La Moncloa, salvo las del Título Preliminar, que no pudieron abrirse. Si la Constitución se reforma, hay que revisarlas.
 
 ## Licencia
 

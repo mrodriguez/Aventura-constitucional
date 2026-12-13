@@ -20,7 +20,7 @@ Misiones «Veloz» y «Repaso al día», temporizador, contador de racha y más 
 
 ## v0.7 — Por decidir
 - [ ] Más misiones (racha de días, retos del jefe final)
-- [x] 20 preguntas por región (200 en total); ampliar a más es opcional
+- [x] 25–40 preguntas por región (330 en total)
 
 ## v1.0 — Constitución completa
 - [ ] Banco que cubra todos los títulos de la CE
